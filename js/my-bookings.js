@@ -66,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Gagal membatalkan pesanan: " + error.message);
         } else {
             alert("Pesanan berhasil dibatalkan.");
-            // Trigger ulang form submit untuk me-refresh data secara otomatis
             searchForm.dispatchEvent(new Event('submit'));
         }
     };

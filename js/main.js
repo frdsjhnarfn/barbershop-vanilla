@@ -8,14 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
         heroContent.style.transform = 'translateY(20px)';
         heroContent.style.transition = 'opacity 1s ease, transform 1s ease';
         
-        // Trigger animasi setelah jeda sangat singkat
         setTimeout(() => {
             heroContent.style.opacity = '1';
             heroContent.style.transform = 'translateY(0)';
         }, 100);
     }
 
-    // 2. Smooth Scroll untuk tautan anchor (jika ada)
+    // 2. Smooth Scroll untuk tautan anchor
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();

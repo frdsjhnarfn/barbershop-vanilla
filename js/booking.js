@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const serviceSelect = document.getElementById("service_id");
     const barberSelect = document.getElementById("barber_id");
     const hairStyleRow = document.getElementById("hairStyleRow");
-    const hairStyleInput = document.getElementById("hair_style"); // Input hidden
+    const hairStyleInput = document.getElementById("hair_style");
     const styleCards = document.querySelectorAll(".style-card");
     const bookingForm = document.getElementById("bookingForm");
     const submitBtn = document.getElementById("submitBtn");
@@ -11,9 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const today = new Date().toISOString().split("T")[0];
     document.getElementById("booking_date").min = today;
 
-    // ==========================================
     // 1. Ambil Data Layanan & Barber dari Supabase
-    // ==========================================
     try {
         const { data: services, error: errS } = await supabaseClient.from("services").select("*");
         const { data: barbers, error: errB } = await supabaseClient.from("barbers").select("*").eq("is_active", true);
@@ -38,9 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error(err);
     }
 
-    // ==========================================
     // 2. Deteksi Layanan "Cut" & Logika Kartu Hair Style
-    // ==========================================
     serviceSelect.addEventListener("change", (e) => {
         const selectedOption = e.target.options[e.target.selectedIndex];
         const serviceName = selectedOption.getAttribute("data-name").toLowerCase();
@@ -51,14 +47,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             hairStyleRow.style.display = "none";
             hairStyleInput.required = false;
-            hairStyleInput.value = ""; // Reset input
+            hairStyleInput.value = "";
             
-            // Hapus efek terpilih dari semua kartu
             styleCards.forEach(c => c.classList.remove("selected"));
         }
     });
 
-    // Klik pada Kartu Visual
     styleCards.forEach(card => {
         card.addEventListener("click", () => {
             styleCards.forEach(c => c.classList.remove("selected"));
@@ -67,9 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // ==========================================
     // 3. Submit Form dengan Validasi & Keamanan
-    // ==========================================
     bookingForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         
@@ -97,15 +89,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // Validasi 5: Sanitasi Input untuk mencegah XSS (Script Injection)
-        // Mengubah karakter < dan > menjadi teks biasa agar tidak dieksekusi oleh browser
         const sanitizedName = name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-        // ==========================================
         // 4. Proses Kirim ke Supabase
-        // ==========================================
         const originalText = submitBtn.innerText;
         submitBtn.innerText = "Memproses...";
-        submitBtn.disabled = true; // Mencegah double-click (Spam)
+        submitBtn.disabled = true;
 
         const formData = {
             customer_name: sanitizedName,
@@ -121,20 +110,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         const { error } = await supabaseClient.from("bookings").insert([formData]);
 
         if (error) {
-            // Tangani error bentrok jadwal (Unique Constraint dari database)
+            
             if (error.code === "23505") {
                 alert("Maaf, jadwal barber ini sudah penuh di tanggal dan jam tersebut. Silakan pilih waktu atau barber lain.");
             } else {
                 alert("Terjadi kesalahan sistem: " + error.message);
             }
             
-            // Nyalakan kembali tombol jika gagal
             submitBtn.innerText = originalText;
             submitBtn.disabled = false;
         } else {
-            // Jika berhasil
+        
             alert("Pesanan Berhasil! Terima kasih telah memilih layanan kami.");
-            window.location.href = "index.html"; // Redirect ke beranda
+            window.location.href = "index.html"; 
         }
     });
 });

@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    loadData(); // Panggil saat halaman dimuat
+    loadData();
 
     // 3. Submit Form Layanan
     formService.addEventListener("submit", async (e) => {
@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) alert(error.message);
         else {
             formService.reset();
-            loadData(); // Refresh list
+            loadData(); 
         }
     });
 
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 
-    // 5. Fungsi Hapus Data (dipanggil dari HTML)
+    // 5. Fungsi Hapus Data 
     window.deleteData = async (table, id) => {
         if (!confirm("Apakah Anda yakin ingin menghapus data ini?")) return;
         
@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) {
             alert("Gagal menghapus (Mungkin data sedang digunakan di pesanan): " + error.message);
         } else {
-            loadData(); // Refresh list
+            loadData();
         }
     };
 });

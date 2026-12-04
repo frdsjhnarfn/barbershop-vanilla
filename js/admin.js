@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 2. Fungsi untuk mengambil dan menampilkan data
     async function fetchBookings() {
-        // Mengambil data beserta relasi tabel barbers dan services
+        
         const { data, error } = await supabaseClient
             .from("bookings")
             .select(`*, barbers (name), services (name, price)`)
@@ -64,7 +64,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Panggil fungsi fetch saat halaman dimuat
     fetchBookings();
 
     // 3. Fungsi Logout
@@ -73,7 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = "login.html";
     });
 
-    // 4. Fungsi Update Status (dipanggil dari HTML tombol)
+    // 4. Fungsi Update Status 
     window.updateStatus = async (id, newStatus) => {
         if (!confirm("Ubah status pesanan ini menjadi selesai?")) return;
         
@@ -85,7 +84,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) {
             alert("Gagal mengubah status: " + error.message);
         } else {
-            fetchBookings(); // Refresh tabel
+            fetchBookings();
         }
     };
 });

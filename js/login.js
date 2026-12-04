@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
             loginBtn.innerText = "Sign In";
             loginBtn.disabled = false;
         } else {
-            // Simpan sesi login (opsional, Supabase JS sudah otomatis menyimpannya di localStorage)
             window.location.href = "admin.html";
         }
     });

@@ -1,6 +1,4 @@
-/* =========================================
-   1. RESET & VARIABEL DASAR
-   ========================================= */
+/* 1. RESET & VARIABEL DASAR */
 * {
     margin: 0;
     padding: 0;
@@ -52,9 +50,7 @@ img {
     height: auto;
 }
 
-/* =========================================
-   2. NAVBAR (Landing, Booking, Admin)
-   ========================================= */
+/* 2. NAVBAR */
 .navbar {
     position: fixed;
     top: 0;
@@ -123,9 +119,7 @@ img {
     color: white;
 }
 
-/* =========================================
-   3. LANDING PAGE (Hero & Services)
-   ========================================= */
+/* 3. LANDING PAGE */
 .hero {
     position: relative;
     height: 100vh;
@@ -235,9 +229,7 @@ img {
 .service-item:hover h3 { font-style: italic; }
 .price { font-size: 1rem; letter-spacing: 1px; color: #aaa; }
 
-/* =========================================
-   4. HALAMAN BOOKING & FORM (TEMA DARK)
-   ========================================= */
+/* 4. HALAMAN BOOKING & FORM */
 body.page-dark {
     background-color: var(--text-dark);
     color: var(--white);
@@ -352,10 +344,10 @@ body.page-light {
 .auth-footer a { color: var(--gray-muted); transition: color 0.3s; }
 .auth-footer a:hover { color: var(--white); }
 
-/* --- HAIR STYLE GRID (Kartu Pilihan Foto) --- */
+/* HAIR STYLE GRID */
 .hair-style-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* Lebar minimal 160px */
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 1.5rem;
     margin-top: 1rem;
     width: 100%;
@@ -374,12 +366,11 @@ body.page-light {
     flex-direction: column;
 }
 
-/* KUNCI PERBAIKAN ADA DI SINI */
 .style-card img {
     width: 100%;
-    height: auto;        /* Biarkan tinggi menyesuaikan lebar agar rasio 1:1 terjaga */
-    aspect-ratio: 1 / 1; /* Memaksa kotak gambar menjadi persegi sempurna */
-    object-fit: cover;   /* Memastikan gambar mengisi kotak tanpa gepeng */
+    height: auto;        
+    aspect-ratio: 1 / 1; 
+    object-fit: cover;   
     display: block;
     transition: transform 0.3s ease;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -403,7 +394,6 @@ body.page-light {
     transform: scale(1.05);
 }
 
-/* Efek Saat Dipilih */
 .style-card.selected {
     border-color: var(--accent);
     background: rgba(196, 164, 132, 0.1);
@@ -412,9 +402,7 @@ body.page-light {
     color: var(--accent);
 }
 
-/* =========================================
-   5. HALAMAN ADMIN (DASHBOARD & MASTER DATA)
-   ========================================= */
+/* 5. HALAMAN ADMIN */
 .dashboard-section {
     padding: 10rem 2rem 4rem 2rem;
 }
@@ -527,9 +515,7 @@ body.page-light {
 }
 .btn-delete:hover { text-decoration: underline; }
 
-/* =========================================
-   6. MY BOOKINGS (PENCARIAN & KARTU PESANAN)
-   ========================================= */
+/* 6. MY BOOKINGS */
 .search-form {
     display: flex;
     gap: 1rem;
@@ -604,9 +590,7 @@ body.page-light {
 }
 .btn-cancel:hover { color: #b91c1c; text-decoration: underline; }
 
-/* =========================================
-   7. ANIMASI & MEDIA QUERIES (RESPONSIVE)
-   ========================================= */
+/* 7. ANIMASI & MEDIA QUERIES (RESPONSIVE) */
 @keyframes slowZoom {
     0% { transform: scale(1); }
     100% { transform: scale(1.1); }
