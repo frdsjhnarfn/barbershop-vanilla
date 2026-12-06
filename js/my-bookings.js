@@ -26,16 +26,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         resultsContainer.innerHTML = "";
         data.forEach(b => {
-            // Potong detik pada waktu (HH:MM:SS -> HH:MM)
-            const displayTime = b.booking_time.substring(0, 5);
+            const displayTime = b.booking_time.substring(0, 5); // Hilangkan detik
 
+            // Penentuan Warna Badge
             let statusClass = 'status-confirmed';
             if (b.status === 'completed') statusClass = 'status-completed';
             if (b.status === 'cancelled') statusClass = 'status-cancelled';
-            if (b.status === 'updated') statusClass = 'status-rescheduled';
+            if (b.status === 'pending_confirmation') statusClass = 'status-rescheduled'; // Warna kuning/orange
             
             const hairStyle = b.hair_style ? `<span class="style-tag">Style: ${b.hair_style}</span><br>` : '';
             
+            // Pelanggan HANYA bisa reschedule/cancel jika status 'confirmed'
             const actionBtns = b.status === 'confirmed' 
                 ? `
                   <div style="display: flex; gap: 10px; margin-top: 10px;">
@@ -44,6 +45,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   </div>
                   ` 
                 : '';
+
+            // Teks Status agar lebih ramah dibaca
+            let statusText = b.status.toUpperCase();
+            if (b.status === 'pending_confirmation') statusText = 'MENUNGGU KONFIRMASI';
 
             resultsContainer.innerHTML += `
                 <div class="booking-card">
@@ -54,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p>Jadwal: <strong>${b.booking_date}</strong> pukul ${displayTime}</p>
                     </div>
                     <div class="booking-actions">
-                        <span class="status-badge ${statusClass}">${b.status.toUpperCase()}</span>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
                         ${actionBtns}
                     </div>
                 </div>
@@ -72,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // Update Reschedule: Status diubah menjadi 'pending_confirmation'
     window.openReschedule = async (id, oldDate, oldTime) => {
         const newDate = prompt("Masukkan Tanggal Baru (Format: YYYY-MM-DD):", oldDate);
         if (!newDate) return;
@@ -87,14 +93,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const { error } = await supabaseClient.from("bookings").update({
             booking_date: newDate,
             booking_time: newTime,
-            status: "updated"
+            status: "pending_confirmation" // <-- PERUBAHAN DISINI
         }).eq("id", id);
 
         if (error) {
             if (error.code === "23505") alert("Gagal: Jadwal bentrok dengan pesanan lain.");
             else alert("Gagal reschedule: " + error.message);
         } else {
-            alert("Reschedule Berhasil!");
+            alert("Reschedule Berhasil! Menunggu konfirmasi dari Admin.");
             searchForm.dispatchEvent(new Event('submit'));
         }
     };

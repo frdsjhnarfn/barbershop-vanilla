@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Cek Sesi Login Admin
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
         window.location.href = "login.html"; 
@@ -13,7 +12,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
 
-    // 2. Fungsi Ambil dan Tampilkan Data
     async function fetchBookings() {
         const { data, error } = await supabaseClient
             .from("bookings")
@@ -32,26 +30,36 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         tableBody.innerHTML = "";
         data.forEach(b => {
-            // Potong detik pada waktu (HH:MM:SS -> HH:MM)
             const displayTime = b.booking_time.substring(0, 5);
 
             let statusClass = 'status-confirmed';
             if (b.status === 'completed') statusClass = 'status-completed';
             if (b.status === 'cancelled') statusClass = 'status-cancelled';
-            if (b.status === 'updated') statusClass = 'status-rescheduled';
+            if (b.status === 'pending_confirmation') statusClass = 'status-rescheduled'; // Kuning
             
+            let statusText = b.status.toUpperCase();
+            if (b.status === 'pending_confirmation') statusText = 'MENUNGGU KONFIRMASI';
+
             const hairStyle = b.hair_style ? `<div style="font-size: 0.75rem; color: var(--accent); margin-top: 5px;">Style: ${b.hair_style}</div>` : '';
             
-            // Tampilkan tombol Edit & Hapus SELALU
-            // Tampilkan tombol Selesai HANYA jika status belum completed atau cancelled
+            // Logika Tombol Aksi
+            let approveBtn = '';
+            let completeBtn = '';
+
+            if (b.status === 'pending_confirmation') {
+                // Jika pelanggan baru reschedule, Admin harus konfirmasi
+                approveBtn = `<button class="btn-sm" style="background: #3b82f6; color: white;" onclick="updateStatus('${b.id}', 'confirmed')">Setujui</button>`;
+            } else if (b.status === 'confirmed') {
+                // Jika sudah confirmed, Admin bisa menandai selesai
+                completeBtn = `<button class="btn-sm" style="background: #10b981; color: white;" onclick="updateStatus('${b.id}', 'completed')">Selesai</button>`;
+            }
+
             const actionButtons = `
                 <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    ${approveBtn}
+                    ${completeBtn}
                     <button class="btn-sm" style="background: #555; color: white;" onclick="openEdit('${b.id}', '${b.customer_name}', '${b.customer_phone}', '${b.booking_date}', '${displayTime}')">Edit</button>
                     <button class="btn-sm" style="background: #f87171; color: white;" onclick="deleteBooking('${b.id}')">Hapus</button>
-                    ${(b.status !== 'completed' && b.status !== 'cancelled') ? 
-                        `<button class="btn-sm" style="background: #10b981; color: white;" onclick="updateStatus('${b.id}', 'completed')">Selesai</button>` 
-                        : ''
-                    }
                 </div>
             `;
 
@@ -70,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         ${b.booking_date}<br>
                         <span style="color: #888; font-size: 0.8rem;">${displayTime}</span>
                     </td>
-                    <td><span class="status-badge ${statusClass}">${b.status}</span></td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
                     <td>${actionButtons}</td>
                 </tr>
             `;
@@ -79,32 +87,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     fetchBookings();
 
-    // 3. Logout
     logoutBtn.addEventListener("click", async () => {
         await supabaseClient.auth.signOut();
         window.location.href = "login.html";
     });
 
-    // 4. Hapus Pesanan
     window.deleteBooking = async (id) => {
         if (!confirm("Yakin ingin menghapus pesanan ini secara permanen?")) return;
         const { error } = await supabaseClient.from("bookings").delete().eq("id", id);
-        if (error) {
-            alert("Gagal menghapus: " + error.message);
-        } else {
-            fetchBookings();
-        }
+        if (error) alert("Gagal menghapus: " + error.message);
+        else fetchBookings();
     };
 
-    // 5. Update Status (Selesai)
     window.updateStatus = async (id, newStatus) => {
-        if (!confirm("Tandai pesanan ini sebagai selesai?")) return;
+        let msg = newStatus === 'completed' ? "Tandai pesanan ini sebagai selesai?" : "Setujui perubahan jadwal (Reschedule) ini?";
+        if (!confirm(msg)) return;
+        
         const { error } = await supabaseClient.from("bookings").update({ status: newStatus }).eq("id", id);
         if (error) alert("Gagal update status: " + error.message);
         else fetchBookings();
     };
 
-    // 6. Buka Modal Edit
     window.openEdit = (id, name, phone, date, time) => {
         document.getElementById("editId").value = id;
         document.getElementById("editName").value = name;
@@ -114,7 +117,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         editModal.style.display = "flex";
     };
 
-    // 7. Simpan Edit / Reschedule
+    // Jika Admin mengedit langsung dari dashboard, status otomatis menjadi 'confirmed' (dianggap disetujui admin)
     editForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const id = document.getElementById("editId").value;
@@ -135,15 +138,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             customer_phone: document.getElementById("editPhone").value,
             booking_date: newDate,
             booking_time: newTime,
-            status: "updated"
+            status: "confirmed" // <-- Karena diedit oleh Admin, status langsung confirmed
         }).eq("id", id);
 
         if (error) {
-            if (error.code === "23505") {
-                alert("Gagal: Jadwal bentrok dengan pesanan lain.");
-            } else {
-                alert("Gagal menyimpan: " + error.message);
-            }
+            if (error.code === "23505") alert("Gagal: Jadwal bentrok dengan pesanan lain.");
+            else alert("Gagal menyimpan: " + error.message);
         } else {
             alert("Pesanan berhasil diperbarui!");
             editModal.style.display = "none";
