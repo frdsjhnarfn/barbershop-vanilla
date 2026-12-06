@@ -1,20 +1,22 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Cek apakah admin sudah login
+    // 1. Cek Sesi Login Admin
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
-        window.location.href = "login.html"; // Tendang ke halaman login jika belum login
+        window.location.href = "login.html"; // Tendang ke halaman login
         return;
     }
 
-    // TAMPILKAN KONTEN JIKA LOGIN VALID
+    // Tampilkan Konten jika login valid
     document.getElementById("adminContent").style.display = "block";
 
+    // Elemen DOM
     const tableBody = document.getElementById("bookingsTableBody");
     const logoutBtn = document.getElementById("logoutBtn");
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
 
-    // 2. Fungsi untuk mengambil dan menampilkan data
+    // 2. Fungsi Ambil dan Tampilkan Data
     async function fetchBookings() {
-        
         const { data, error } = await supabaseClient
             .from("bookings")
             .select(`*, barbers (name), services (name, price)`)
@@ -33,14 +35,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         tableBody.innerHTML = "";
         data.forEach(b => {
-            const statusClass = b.status === 'confirmed' ? 'status-confirmed' : 
-                                b.status === 'completed' ? 'status-completed' : 'status-cancelled';
+            // Tentukan Class CSS berdasarkan Status
+            let statusClass = 'status-confirmed';
+            if (b.status === 'completed') statusClass = 'status-completed';
+            if (b.status === 'cancelled') statusClass = 'status-cancelled';
+            if (b.status === 'updated') statusClass = 'status-rescheduled'; // Warna kuning/orange
             
             const hairStyle = b.hair_style ? `<div style="font-size: 0.75rem; color: var(--accent); margin-top: 5px;">Style: ${b.hair_style}</div>` : '';
             
-            const actionBtn = b.status === 'confirmed' 
-                ? `<button class="btn-sm" onclick="updateStatus('${b.id}', 'completed')">Tandai Selesai</button>` 
-                : `<span style="color: #666; font-size: 0.8rem;">-</span>`;
+            // Tombol Aksi (Hapus, Edit, Selesai)
+            const actionButtons = `
+                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    <button class="btn-sm" style="background: #555; color: white;" onclick="openEdit('${b.id}', '${b.customer_name}', '${b.customer_phone}', '${b.booking_date}', '${b.booking_time}')">Edit</button>
+                    <button class="btn-sm" style="background: #f87171; color: white;" onclick="deleteBooking('${b.id}')">Hapus</button>
+                    ${b.status === 'confirmed' ? `<button class="btn-sm" onclick="updateStatus('${b.id}', 'completed')">Selesai</button>` : ''}
+                </div>
+            `;
 
             tableBody.innerHTML += `
                 <tr>
@@ -58,12 +68,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <span style="color: #888; font-size: 0.8rem;">${b.booking_time}</span>
                     </td>
                     <td><span class="status-badge ${statusClass}">${b.status}</span></td>
-                    <td>${actionBtn}</td>
+                    <td>${actionButtons}</td>
                 </tr>
             `;
         });
     }
 
+    // Panggil fungsi fetch saat pertama kali dimuat
     fetchBookings();
 
     // 3. Fungsi Logout
@@ -72,19 +83,70 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = "login.html";
     });
 
-    // 4. Fungsi Update Status 
+    // 4. Fungsi Hapus Pesanan
+    window.deleteBooking = async (id) => {
+        if (!confirm("Yakin ingin menghapus pesanan ini secara permanen?")) return;
+        const { error } = await supabaseClient.from("bookings").delete().eq("id", id);
+        if (error) alert("Gagal menghapus: " + error.message);
+        else fetchBookings();
+    };
+
+    // 5. Fungsi Ubah Status Menjadi Selesai
     window.updateStatus = async (id, newStatus) => {
-        if (!confirm("Ubah status pesanan ini menjadi selesai?")) return;
-        
-        const { error } = await supabaseClient
-            .from("bookings")
-            .update({ status: newStatus })
-            .eq("id", id);
+        if (!confirm("Tandai pesanan ini sebagai selesai?")) return;
+        const { error } = await supabaseClient.from("bookings").update({ status: newStatus }).eq("id", id);
+        if (error) alert("Gagal update: " + error.message);
+        else fetchBookings();
+    };
+
+    // 6. Buka Modal Edit
+    window.openEdit = (id, name, phone, date, time) => {
+        document.getElementById("editId").value = id;
+        document.getElementById("editName").value = name;
+        document.getElementById("editPhone").value = phone;
+        document.getElementById("editDate").value = date;
+        document.getElementById("editTime").value = time;
+        editModal.style.display = "flex";
+    };
+
+    // 7. Simpan Hasil Edit / Reschedule
+    editForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editId").value;
+        const newDate = document.getElementById("editDate").value;
+        const newTime = document.getElementById("editTime").value;
+
+        // Validasi jam operasional (09:00 - 21:00)
+        if (newTime < "09:00" || newTime > "21:00") {
+            alert("Jam operasional hanya dari 09:00 hingga 21:00.");
+            return;
+        }
+
+        const btn = editForm.querySelector('button[type="submit"]');
+        btn.innerText = "Menyimpan...";
+        btn.disabled = true;
+
+        const { error } = await supabaseClient.from("bookings").update({
+            customer_name: document.getElementById("editName").value,
+            customer_phone: document.getElementById("editPhone").value,
+            booking_date: newDate,
+            booking_time: newTime,
+            status: "updated" // Status berubah menjadi 'updated'
+        }).eq("id", id);
 
         if (error) {
-            alert("Gagal mengubah status: " + error.message);
+            if (error.code === "23505") {
+                alert("Gagal: Jadwal bentrok dengan pesanan lain di barber yang sama.");
+            } else {
+                alert("Gagal menyimpan: " + error.message);
+            }
         } else {
+            alert("Pesanan berhasil diperbarui (Reschedule)!");
+            editModal.style.display = "none";
             fetchBookings();
         }
-    };
+        
+        btn.innerText = "Simpan";
+        btn.disabled = false;
+    });
 });

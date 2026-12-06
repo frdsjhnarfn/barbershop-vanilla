@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bookingForm = document.getElementById("bookingForm");
     const submitBtn = document.getElementById("submitBtn");
     
-    // Set tanggal minimal hari ini (Tidak bisa memesan tanggal lampau)
+    // Set tanggal minimal hari ini
     const today = new Date().toISOString().split("T")[0];
     document.getElementById("booking_date").min = today;
 
@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Validasi 2: Ambil nilai input dan bersihkan spasi berlebih
         const name = document.getElementById("customer_name").value.trim();
         const phone = document.getElementById("customer_phone").value.trim();
+        const timeValue = document.getElementById("booking_time").value;
         
         // Validasi 3: Pastikan nama minimal 3 karakter
         if (name.length < 3) {
@@ -88,7 +89,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        // Validasi 5: Sanitasi Input untuk mencegah XSS (Script Injection)
+        // Validasi 5: Jam Operasional (09:00 - 21:00)
+        if (timeValue < "09:00" || timeValue > "21:00") {
+            alert("Maaf, jam operasional barbershop adalah 09:00 hingga 21:00.");
+            return;
+        }
+
+        // Validasi 6: Sanitasi Input untuk mencegah XSS (Script Injection)
         const sanitizedName = name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
         // 4. Proses Kirim ke Supabase
@@ -102,7 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             service_id: serviceSelect.value,
             barber_id: barberSelect.value,
             booking_date: document.getElementById("booking_date").value,
-            booking_time: document.getElementById("booking_time").value,
+            booking_time: timeValue,
             hair_style: hairStyleRow.style.display !== "none" ? hairStyleInput.value : null,
             status: "confirmed"
         };
@@ -110,17 +117,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const { error } = await supabaseClient.from("bookings").insert([formData]);
 
         if (error) {
-            
             if (error.code === "23505") {
                 alert("Maaf, jadwal barber ini sudah penuh di tanggal dan jam tersebut. Silakan pilih waktu atau barber lain.");
             } else {
                 alert("Terjadi kesalahan sistem: " + error.message);
             }
-            
             submitBtn.innerText = originalText;
             submitBtn.disabled = false;
         } else {
-        
             alert("Pesanan Berhasil! Terima kasih telah memilih layanan kami.");
             window.location.href = "index.html"; 
         }

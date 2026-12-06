@@ -641,3 +641,8 @@ body.page-light {
     }
     .booking-actions { align-items: flex-start; }
 }
+
+.status-rescheduled {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}

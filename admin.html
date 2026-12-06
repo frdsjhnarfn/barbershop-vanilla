@@ -19,6 +19,7 @@
         </div>
     </nav>
 
+    <!-- Menambahkan ID adminContent dan display: none -->
     <main class="dashboard-section" id="adminContent" style="display: none;">
         <div class="container">
             <div class="dashboard-header">
@@ -47,6 +48,36 @@
             </div>
         </div>
     </main>
+
+    <!-- Modal Edit Pesanan (Tersembunyi) -->
+    <div id="editModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #242424; padding: 2rem; border-radius: 8px; width: 100%; max-width: 400px; border: 1px solid #333;">
+            <h2 style="font-family: 'Playfair Display'; margin-bottom: 1.5rem;">Edit Pesanan</h2>
+            <form id="editForm" class="editorial-form" style="gap: 1rem;">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>Nama Pelanggan</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>No. HP</label>
+                    <input type="text" id="editPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal (YYYY-MM-DD)</label>
+                    <input type="date" id="editDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Jam (HH:MM)</label>
+                    <input type="time" id="editTime" required min="09:00" max="21:00">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" class="btn-submit" style="padding: 0.8rem;">Simpan</button>
+                    <button type="button" onclick="document.getElementById('editModal').style.display='none'" class="btn-outline" style="width: 100%;">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script src="js/supabase.js"></script>
     <script src="js/admin.js"></script>
