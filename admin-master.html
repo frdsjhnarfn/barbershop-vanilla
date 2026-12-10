@@ -17,6 +17,7 @@
         </div>
     </nav>
 
+    <!-- Konten disembunyikan sampai sesi diverifikasi oleh JS -->
     <main class="dashboard-section" id="adminContent" style="display: none;">
         <div class="container">
             <div class="dashboard-header" style="text-align: left; margin-bottom: 3rem;">
@@ -24,41 +25,56 @@
                 <p>Kelola daftar layanan dan barber Anda.</p>
             </div>
 
-            <div class="form-row">
-                <div class="master-card">
-                    <h2>Services</h2>
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                
+                <!-- KARTU LAYANAN -->
+                <div class="master-card" style="background: #242424; padding: 2rem; border-radius: 8px; border: 1px solid #333;">
+                    <h2 style="font-family: 'Playfair Display'; border-bottom: 1px solid #333; padding-bottom: 1rem; margin-bottom: 1.5rem;">Services</h2>
+                    
                     <form id="formService" class="editorial-form" style="gap: 1.5rem; margin-bottom: 2rem;">
                         <div class="form-group">
-                            <input type="text" id="sName" required placeholder="Nama Layanan">
+                            <label style="font-size: 0.75rem; color: #888;">Nama Layanan</label>
+                            <input type="text" id="sName" required placeholder="Contoh: Hair Spa" style="background: transparent; border: none; border-bottom: 1px solid #555; color: white; padding: 0.5rem 0;">
                         </div>
                         <div class="form-row" style="gap: 1rem;">
                             <div class="form-group">
-                                <input type="number" id="sPrice" required placeholder="Harga (Rp)">
+                                <label style="font-size: 0.75rem; color: #888;">Harga (Rp)</label>
+                                <input type="number" id="sPrice" required placeholder="100000" style="background: transparent; border: none; border-bottom: 1px solid #555; color: white; padding: 0.5rem 0;">
                             </div>
                             <div class="form-group">
-                                <input type="number" id="sDuration" required placeholder="Durasi (mnt)">
+                                <label style="font-size: 0.75rem; color: #888;">Durasi (mnt)</label>
+                                <input type="number" id="sDuration" required placeholder="45" style="background: transparent; border: none; border-bottom: 1px solid #555; color: white; padding: 0.5rem 0;">
                             </div>
                         </div>
-                        <button type="submit" class="btn-submit" style="padding: 1rem;">Tambah Layanan</button>
+                        <button type="submit" class="btn-submit" style="padding: 1rem; background: white; color: black; border: none; font-weight: bold; cursor: pointer;">Tambah Layanan</button>
                     </form>
-                    <div id="serviceList" class="data-list">
+
+                    <div id="serviceList" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Data Layanan -->
                     </div>
                 </div>
 
-                <div class="master-card">
-                    <h2>Barbers</h2>
+                <!-- KARTU BARBER -->
+                <div class="master-card" style="background: #242424; padding: 2rem; border-radius: 8px; border: 1px solid #333;">
+                    <h2 style="font-family: 'Playfair Display'; border-bottom: 1px solid #333; padding-bottom: 1rem; margin-bottom: 1.5rem;">Barbers</h2>
+                    
                     <form id="formBarber" class="editorial-form" style="gap: 1.5rem; margin-bottom: 2rem;">
                         <div class="form-group">
-                            <input type="text" id="bName" required placeholder="Nama Barber">
+                            <label style="font-size: 0.75rem; color: #888;">Nama Barber</label>
+                            <input type="text" id="bName" required placeholder="Contoh: Budi" style="background: transparent; border: none; border-bottom: 1px solid #555; color: white; padding: 0.5rem 0;">
                         </div>
                         <div class="form-group">
-                            <input type="text" id="bSpecialty" required placeholder="Spesialisasi (Fades, dll)">
+                            <label style="font-size: 0.75rem; color: #888;">Spesialisasi</label>
+                            <input type="text" id="bSpecialty" required placeholder="Fades & Taper" style="background: transparent; border: none; border-bottom: 1px solid #555; color: white; padding: 0.5rem 0;">
                         </div>
-                        <button type="submit" class="btn-submit" style="padding: 1rem;">Tambah Barber</button>
+                        <button type="submit" class="btn-submit" style="padding: 1rem; background: var(--accent); color: white; border: none; font-weight: bold; cursor: pointer;">Tambah Barber</button>
                     </form>
-                    <div id="barberList" class="data-list">
+
+                    <div id="barberList" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Data Barber -->
                     </div>
                 </div>
+
             </div>
         </div>
     </main>

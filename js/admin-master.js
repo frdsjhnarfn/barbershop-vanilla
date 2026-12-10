@@ -6,6 +6,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    // TAMPILKAN KONTEN KARENA LOGIN VALID
+    document.getElementById("adminContent").style.display = "block";
+
     const formService = document.getElementById("formService");
     const formBarber = document.getElementById("formBarber");
     const serviceList = document.getElementById("serviceList");
@@ -19,12 +22,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (services && services.length > 0) {
             services.forEach(s => {
                 serviceList.innerHTML += `
-                    <div class="data-item">
+                    <div class="data-item" style="display: flex; justify-content: space-between; background: #1a1a1a; padding: 1rem; border-left: 3px solid var(--accent);">
                         <div>
-                            <h3>${s.name}</h3>
-                            <p>Rp ${s.price} • ${s.duration_minutes} menit</p>
+                            <h3 style="font-size: 1rem; margin-bottom: 0.2rem;">${s.name}</h3>
+                            <p style="font-size: 0.8rem; color: #888;">Rp ${s.price} • ${s.duration_minutes} menit</p>
                         </div>
-                        <button class="btn-delete" onclick="deleteData('services', '${s.id}')">Hapus</button>
+                        <button class="btn-delete" style="background: transparent; border: none; color: #f87171; cursor: pointer; font-weight: bold;" onclick="deleteData('services', '${s.id}')">Hapus</button>
                     </div>
                 `;
             });
@@ -38,12 +41,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (barbers && barbers.length > 0) {
             barbers.forEach(b => {
                 barberList.innerHTML += `
-                    <div class="data-item">
+                    <div class="data-item" style="display: flex; justify-content: space-between; background: #1a1a1a; padding: 1rem; border-left: 3px solid var(--accent);">
                         <div>
-                            <h3>${b.name}</h3>
-                            <p>${b.specialty}</p>
+                            <h3 style="font-size: 1rem; margin-bottom: 0.2rem;">${b.name}</h3>
+                            <p style="font-size: 0.8rem; color: #888;">${b.specialty}</p>
                         </div>
-                        <button class="btn-delete" onclick="deleteData('barbers', '${b.id}')">Hapus</button>
+                        <button class="btn-delete" style="background: transparent; border: none; color: #f87171; cursor: pointer; font-weight: bold;" onclick="deleteData('barbers', '${b.id}')">Hapus</button>
                     </div>
                 `;
             });
@@ -52,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    loadData(); 
+    loadData(); // Panggil saat halaman dimuat
 
     // 3. Submit Form Tambah Layanan
     formService.addEventListener("submit", async (e) => {
@@ -73,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             alert("Gagal menambah layanan: " + error.message);
         } else {
             formService.reset();
-            loadData();
+            loadData(); // Refresh list
         }
         
         btn.innerText = "Tambah Layanan";
@@ -98,7 +101,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             alert("Gagal menambah barber: " + error.message);
         } else {
             formBarber.reset();
-            loadData();
+            loadData(); // Refresh list
         }
 
         btn.innerText = "Tambah Barber";
@@ -113,7 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) {
             alert("Gagal menghapus (Mungkin data sedang digunakan di pesanan): " + error.message);
         } else {
-            loadData();
+            loadData(); // Refresh list
         }
     };
 });
