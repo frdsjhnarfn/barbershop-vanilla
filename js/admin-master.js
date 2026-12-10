@@ -1,57 +1,66 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Cek Sesi Login
+    // 1. Cek Sesi Login Admin
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
         window.location.href = "login.html";
         return;
     }
 
-    // TAMPILKAN KONTEN JIKA LOGIN VALID
-    document.getElementById("adminContent").style.display = "block";
-
     const formService = document.getElementById("formService");
     const formBarber = document.getElementById("formBarber");
     const serviceList = document.getElementById("serviceList");
     const barberList = document.getElementById("barberList");
 
-    // 2. Fungsi Load Data
+    // 2. Fungsi Load Data dari Database
     async function loadData() {
         // Load Services
         const { data: services } = await supabaseClient.from("services").select("*").order("name");
         serviceList.innerHTML = "";
-        services?.forEach(s => {
-            serviceList.innerHTML += `
-                <div class="data-item">
-                    <div>
-                        <h3>${s.name}</h3>
-                        <p>Rp ${s.price} • ${s.duration_minutes} menit</p>
+        if (services && services.length > 0) {
+            services.forEach(s => {
+                serviceList.innerHTML += `
+                    <div class="data-item">
+                        <div>
+                            <h3>${s.name}</h3>
+                            <p>Rp ${s.price} • ${s.duration_minutes} menit</p>
+                        </div>
+                        <button class="btn-delete" onclick="deleteData('services', '${s.id}')">Hapus</button>
                     </div>
-                    <button class="btn-delete" onclick="deleteData('services', '${s.id}')">Hapus</button>
-                </div>
-            `;
-        });
+                `;
+            });
+        } else {
+            serviceList.innerHTML = `<p style="color: #888; font-size: 0.9rem;">Belum ada layanan.</p>`;
+        }
 
         // Load Barbers
         const { data: barbers } = await supabaseClient.from("barbers").select("*").order("name");
         barberList.innerHTML = "";
-        barbers?.forEach(b => {
-            barberList.innerHTML += `
-                <div class="data-item">
-                    <div>
-                        <h3>${b.name}</h3>
-                        <p>${b.specialty}</p>
+        if (barbers && barbers.length > 0) {
+            barbers.forEach(b => {
+                barberList.innerHTML += `
+                    <div class="data-item">
+                        <div>
+                            <h3>${b.name}</h3>
+                            <p>${b.specialty}</p>
+                        </div>
+                        <button class="btn-delete" onclick="deleteData('barbers', '${b.id}')">Hapus</button>
                     </div>
-                    <button class="btn-delete" onclick="deleteData('barbers', '${b.id}')">Hapus</button>
-                </div>
-            `;
-        });
+                `;
+            });
+        } else {
+            barberList.innerHTML = `<p style="color: #888; font-size: 0.9rem;">Belum ada barber.</p>`;
+        }
     }
 
-    loadData();
+    loadData(); 
 
-    // 3. Submit Form Layanan
+    // 3. Submit Form Tambah Layanan
     formService.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const btn = formService.querySelector('button[type="submit"]');
+        btn.innerText = "Menyimpan...";
+        btn.disabled = true;
+
         const payload = {
             name: document.getElementById("sName").value,
             price: parseInt(document.getElementById("sPrice").value),
@@ -59,30 +68,44 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         const { error } = await supabaseClient.from("services").insert([payload]);
-        if (error) alert(error.message);
-        else {
+        
+        if (error) {
+            alert("Gagal menambah layanan: " + error.message);
+        } else {
             formService.reset();
-            loadData(); 
+            loadData();
         }
+        
+        btn.innerText = "Tambah Layanan";
+        btn.disabled = false;
     });
 
-    // 4. Submit Form Barber
+    // 4. Submit Form Tambah Barber
     formBarber.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const btn = formBarber.querySelector('button[type="submit"]');
+        btn.innerText = "Menyimpan...";
+        btn.disabled = true;
+
         const payload = {
             name: document.getElementById("bName").value,
             specialty: document.getElementById("bSpecialty").value
         };
 
         const { error } = await supabaseClient.from("barbers").insert([payload]);
-        if (error) alert(error.message);
-        else {
+        
+        if (error) {
+            alert("Gagal menambah barber: " + error.message);
+        } else {
             formBarber.reset();
             loadData();
         }
+
+        btn.innerText = "Tambah Barber";
+        btn.disabled = false;
     });
 
-    // 5. Fungsi Hapus Data 
+    // 5. Fungsi Hapus Data
     window.deleteData = async (table, id) => {
         if (!confirm("Apakah Anda yakin ingin menghapus data ini?")) return;
         
