@@ -1,13 +1,22 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    console.log("Memulai admin-master.js...");
+
+    // Pastikan Supabase Client sudah dimuat
+    if (typeof supabaseClient === 'undefined') {
+        alert("Error: Supabase Client belum dimuat. Cek file supabase.js!");
+        return;
+    }
+
     // 1. Cek Sesi Login Admin
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) {
+    const { data: { session }, error: authError } = await supabaseClient.auth.getSession();
+    
+    if (authError || !session) {
+        console.warn("Tidak ada sesi login, mengalihkan ke halaman login.");
         window.location.href = "login.html";
         return;
     }
 
-    // TAMPILKAN KONTEN KARENA LOGIN VALID
-    document.getElementById("adminContent").style.display = "block";
+    console.log("Login valid. Memuat data...");
 
     const formService = document.getElementById("formService");
     const formBarber = document.getElementById("formBarber");
@@ -16,10 +25,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 2. Fungsi Load Data dari Database
     async function loadData() {
+        serviceList.innerHTML = `<p style="color: #888; font-size: 0.9rem;">Memuat layanan...</p>`;
+        barberList.innerHTML = `<p style="color: #888; font-size: 0.9rem;">Memuat barber...</p>`;
+
         // Load Services
-        const { data: services } = await supabaseClient.from("services").select("*").order("name");
-        serviceList.innerHTML = "";
-        if (services && services.length > 0) {
+        const { data: services, error: errS } = await supabaseClient.from("services").select("*").order("name");
+        
+        if (errS) {
+            console.error("Error load services:", errS);
+            serviceList.innerHTML = `<p style="color: red; font-size: 0.9rem;">Gagal memuat layanan.</p>`;
+        } else if (services && services.length > 0) {
+            serviceList.innerHTML = "";
             services.forEach(s => {
                 serviceList.innerHTML += `
                     <div class="data-item" style="display: flex; justify-content: space-between; background: #1a1a1a; padding: 1rem; border-left: 3px solid var(--accent);">
@@ -36,9 +52,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // Load Barbers
-        const { data: barbers } = await supabaseClient.from("barbers").select("*").order("name");
-        barberList.innerHTML = "";
-        if (barbers && barbers.length > 0) {
+        const { data: barbers, error: errB } = await supabaseClient.from("barbers").select("*").order("name");
+        
+        if (errB) {
+            console.error("Error load barbers:", errB);
+            barberList.innerHTML = `<p style="color: red; font-size: 0.9rem;">Gagal memuat barber.</p>`;
+        } else if (barbers && barbers.length > 0) {
+            barberList.innerHTML = "";
             barbers.forEach(b => {
                 barberList.innerHTML += `
                     <div class="data-item" style="display: flex; justify-content: space-between; background: #1a1a1a; padding: 1rem; border-left: 3px solid var(--accent);">
